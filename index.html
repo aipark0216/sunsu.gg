@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Sunsu.gg — 해외에서 뛰는 한국 선수들의 경기 결과, 스탯, 일정을 한곳에서. Track Korean athletes abroad.">
+<meta property="og:title" content="Sunsu.gg">
+<meta property="og:description" content="해외에서 뛰는 한국 선수 트래커">
+<meta property="og:type" content="website">
+<title>Sunsu.gg — 해외 한국 선수 트래커</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f2f5;
+  --white: #ffffff;
+  --border: #e4e6ea;
+  --border-light: #f0f2f5;
+  --text: #1a1d23;
+  --text-2: #4a5060;
+  --text-3: #9098a9;
+  --red: #e8192c;
+  --red-light: #fff1f2;
+  --blue: #1877f2;
+  --blue-light: #e8f0fe;
+  --green: #00b894;
+  --gold: #f59e0b;
+  --gold-light: #fffbeb;
+  --nav-h: 56px;
+  --sidebar-w: 240px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Outfit','Noto Sans KR',sans-serif; font-size:14px; line-height:1.5; }
+
+/* TICKER */
+.ticker { background:var(--red); height:36px; display:flex; align-items:center; overflow:hidden; position:sticky; top:0; z-index:200; }
+.ticker-label { background:rgba(0,0,0,0.2); color:#fff; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:0 14px; height:100%; display:flex; align-items:center; white-space:nowrap; flex-shrink:0; gap:6px; }
+.live-blink { width:6px; height:6px; background:#fff; border-radius:50%; animation:blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.ticker-track { display:flex; overflow:hidden; flex:1; }
+.ticker-scroll { display:flex; align-items:center; animation:scroll 35s linear infinite; white-space:nowrap; }
+@keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.ticker-item { color:rgba(255,255,255,0.95); font-size:12px; font-weight:500; padding:0 28px 0 0; }
+.ticker-item b { color:#fff; font-weight:700; }
+.ticker-sep { color:rgba(255,255,255,0.25); padding-right:28px; }
+
+/* NAV */
+nav { background:var(--white); border-bottom:1px solid var(--border); height:var(--nav-h); display:flex; align-items:center; padding:0 20px; position:sticky; top:36px; z-index:100; box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+.logo { display:flex; align-items:center; gap:8px; margin-right:32px; text-decoration:none; }
+.logo-icon { width:32px; height:32px; background:var(--red); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px; }
+.logo-text { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:800; letter-spacing:0.5px; color:var(--text); }
+.logo-text span { color:var(--red); }
+.logo-sub { font-size:11px; color:var(--text-3); font-weight:500; margin-left:4px; align-self:flex-end; margin-bottom:2px; }
+.nav-links { display:flex; gap:2px; flex:1; }
+.nav-link { color:var(--text-2); font-size:13px; font-weight:600; padding:6px 14px; border-radius:8px; cursor:pointer; transition:all .15s; display:flex; align-items:center; gap:6px; text-decoration:none; }
+.nav-link:hover { background:var(--bg); color:var(--text); }
+.nav-link.active { background:var(--red-light); color:var(--red); }
+.nav-right { display:flex; align-items:center; gap:10px; }
+.btn { font-size:12px; font-weight:700; padding:7px 16px; border-radius:8px; cursor:pointer; transition:all .15s; border:none; font-family:inherit; }
+.btn-ghost { background:none; border:1.5px solid var(--border); color:var(--text-2); }
+.btn-ghost:hover { border-color:var(--text-2); }
+.btn-red { background:var(--red); color:#fff; }
+.btn-red:hover { background:#c8102e; }
+
+/* LAYOUT */
+.page { display:grid; grid-template-columns:var(--sidebar-w) 1fr 296px; gap:14px; max-width:1280px; margin:0 auto; padding:14px; align-items:start; }
+
+/* LEFT SIDEBAR */
+.sidebar { display:flex; flex-direction:column; gap:10px; position:sticky; top:calc(36px + var(--nav-h) + 14px); }
+.scard { background:var(--white); border-radius:12px; border:1px solid var(--border); overflow:hidden; }
+.scard-head { padding:11px 14px 10px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border-light); }
+.scard-head-title { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-3); }
+.scard-head-add { font-size:12px; font-weight:600; color:var(--blue); cursor:pointer; }
+
+.player-row { display:flex; align-items:center; gap:10px; padding:9px 14px; cursor:pointer; transition:background .12s; border-bottom:1px solid var(--border-light); }
+.player-row:last-child { border-bottom:none; }
+.player-row:hover { background:#fafbfc; }
+.player-row.sel { background:var(--red-light); }
+
+/* Player photo */
+.pphoto { width:36px; height:36px; border-radius:50%; flex-shrink:0; overflow:hidden; border:2px solid var(--border); position:relative; }
+.sel .pphoto { border-color:#ffb3bb; }
+.pphoto-bg { width:100%; height:100%; position:relative; overflow:hidden; }
+.pphoto-bg::before { content:''; position:absolute; bottom:-1px; left:50%; transform:translateX(-50%); width:20px; height:22px; border-radius:4px 4px 0 0; background:rgba(255,255,255,0.22); }
+.pphoto-bg::after { content:''; position:absolute; top:6px; left:50%; transform:translateX(-50%); width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,0.28); }
+.bg-spurs { background:linear-gradient(160deg,#0d1b35,#1a2f5e); }
+.bg-wolves { background:linear-gradient(160deg,#1a1400,#c89010); }
+.bg-psg { background:linear-gradient(160deg,#001145,#da020a30); }
+.bg-marseille { background:linear-gradient(160deg,#005a8a,#009BDE); }
+.bg-spurs2 { background:linear-gradient(160deg,#1a2744,#2a3a60); }
+.bg-ufc-red { background:linear-gradient(160deg,#2a0000,#700000); }
+.bg-ufc-orange { background:linear-gradient(160deg,#1f0c00,#6a2800); }
+.bg-mma { background:linear-gradient(160deg,#141414,#2a2a2a); }
+
+.prow-info { flex:1; min-width:0; }
+.prow-name { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sel .prow-name { color:var(--red); }
+.prow-sub { font-size:10px; color:var(--text-3); margin-top:1px; }
+
+.sdot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.d-live { background:#00b894; animation:dp 2s infinite; }
+@keyframes dp { 0%,100%{box-shadow:0 0 0 2px #e6faf7} 50%{box-shadow:0 0 0 4px #b8f0e6} }
+.d-soon { background:var(--gold); }
+.d-off { background:#e0e2e8; }
+
+/* MAIN */
+.main { display:flex; flex-direction:column; gap:12px; }
+.card { background:var(--white); border-radius:12px; border:1px solid var(--border); overflow:hidden; }
+.card-head { padding:13px 18px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border-light); }
+.card-title { font-size:13px; font-weight:700; display:flex; align-items:center; gap:7px; }
+.card-action { font-size:12px; font-weight:600; color:var(--blue); cursor:pointer; }
+
+/* SPOTLIGHT */
+.spotlight { background:linear-gradient(135deg,#16192a 0%,#2d3152 100%); border-radius:12px; padding:22px; display:grid; grid-template-columns:1fr auto; gap:20px; align-items:center; position:relative; overflow:hidden; }
+.spotlight::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 80% 50%, rgba(232,25,44,0.12), transparent 60%); pointer-events:none; }
+.spot-tag { display:inline-flex; align-items:center; gap:5px; background:var(--red); color:#fff; font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; padding:3px 10px; border-radius:20px; margin-bottom:12px; }
+.spot-name { font-family:'Barlow Condensed',sans-serif; font-size:36px; font-weight:800; color:#fff; line-height:1; margin-bottom:6px; letter-spacing:0.5px; }
+.spot-desc { font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:16px; }
+.spot-stats { display:flex; gap:24px; }
+.spot-stat-val { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:700; color:#fff; line-height:1; }
+.spot-stat-label { font-size:9px; color:rgba(255,255,255,0.35); margin-top:2px; letter-spacing:0.5px; text-transform:uppercase; }
+.match-box { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:16px 20px; text-align:center; min-width:165px; }
+.match-box-sport { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:rgba(255,255,255,0.35); margin-bottom:10px; }
+.match-box-teams { font-size:14px; font-weight:700; color:#fff; margin-bottom:12px; line-height:1.5; }
+.vs-text { color:rgba(255,255,255,0.25); font-weight:400; font-size:10px; display:block; }
+.match-box-time { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:700; color:var(--gold); line-height:1; }
+.match-box-date { font-size:10px; color:rgba(255,255,255,0.25); margin-top:4px; }
+
+/* PLAYER CARDS */
+.pcards { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; padding:14px; }
+.pc { background:var(--bg); border-radius:10px; overflow:hidden; cursor:pointer; transition:all .2s; border:1.5px solid transparent; }
+.pc:hover { border-color:var(--border); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.07); background:var(--white); }
+.pc.active { border-color:var(--red); background:var(--white); }
+.pc-photo { width:100%; height:88px; position:relative; overflow:hidden; display:flex; align-items:flex-end; justify-content:center; }
+.pc-fig { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:48px; height:62px; display:flex; flex-direction:column; align-items:center; }
+.pc-head { width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.22); flex-shrink:0; }
+.pc-body { width:34px; height:40px; border-radius:5px 5px 0 0; background:rgba(255,255,255,0.16); flex-shrink:0; }
+.pc-stag { position:absolute; top:7px; left:7px; font-size:8px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 6px; border-radius:4px; background:rgba(0,0,0,0.35); color:rgba(255,255,255,0.9); }
+.pc-follow { position:absolute; top:7px; right:7px; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:10px; cursor:pointer; transition:all .15s; }
+.pc-follow:hover, .pc.active .pc-follow { background:var(--red); border-color:var(--red); }
+.pc-info { padding:8px 10px 10px; }
+.pc-name { font-size:13px; font-weight:700; margin-bottom:1px; }
+.pc-team { font-size:10px; color:var(--text-3); margin-bottom:8px; }
+.pc-nums { display:flex; gap:4px; }
+.pc-num { flex:1; background:var(--white); border-radius:5px; padding:4px 2px; text-align:center; }
+.pc:hover .pc-num, .pc.active .pc-num { background:var(--bg); }
+.nv { font-size:14px; font-weight:700; line-height:1; }
+.nv-g { color:var(--green); }
+.nv-b { color:var(--blue); }
+.nv-r { color:var(--red); }
+.nl { font-size:8px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; color:var(--text-3); margin-top:1px; }
+
+/* UFC CARDS */
+.ucards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:14px; }
+
+/* COMMUNITY */
+.write-area { padding:14px 18px; border-bottom:1px solid var(--border-light); display:flex; gap:10px; align-items:center; }
+.w-avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--red),#ff6b6b); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:700; flex-shrink:0; }
+.w-box { flex:1; background:var(--bg); border:1.5px solid var(--border); border-radius:20px; padding:8px 16px; font-size:13px; color:var(--text-3); cursor:text; transition:border-color .15s; font-family:inherit; }
+.w-box:hover { border-color:#c0c8d8; }
+.feed-tabs { display:flex; gap:2px; padding:10px 14px; border-bottom:1px solid var(--border-light); overflow-x:auto; }
+.ftab { font-size:12px; font-weight:600; padding:5px 12px; border-radius:20px; cursor:pointer; color:var(--text-3); transition:all .15s; white-space:nowrap; }
+.ftab:hover { background:var(--bg); color:var(--text); }
+.ftab.on { background:var(--red-light); color:var(--red); }
+
+.post { padding:16px 18px; border-bottom:1px solid var(--border-light); cursor:pointer; transition:background .12s; }
+.post:hover { background:#fafbfc; }
+.post:last-child { border-bottom:none; }
+.post-top { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.pav { width:34px; height:34px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; }
+.av1{background:linear-gradient(135deg,#1877f2,#42a5f5)} .av2{background:linear-gradient(135deg,#00b894,#00cec9)} .av3{background:linear-gradient(135deg,#e17055,#d63031)} .av4{background:linear-gradient(135deg,#8b5cf6,#a78bfa)}
+.post-meta { flex:1; }
+.post-user { font-size:13px; font-weight:700; }
+.post-time { font-size:11px; color:var(--text-3); margin-top:1px; }
+.ptag { display:flex; align-items:center; gap:5px; background:var(--bg); border-radius:20px; padding:3px 10px; font-size:11px; font-weight:600; color:var(--text-2); flex-shrink:0; }
+.post-body { font-size:14px; line-height:1.65; color:var(--text); margin-bottom:12px; }
+
+/* VOTE */
+.vote { background:var(--bg); border-radius:10px; padding:12px 14px; margin-bottom:12px; }
+.vote-q { font-size:13px; font-weight:600; margin-bottom:10px; }
+.vote-opts { display:flex; flex-direction:column; gap:6px; }
+.vopt { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.vbar-wrap { flex:1; height:30px; background:var(--white); border-radius:6px; overflow:hidden; position:relative; border:1px solid var(--border); }
+.vbar { height:100%; border-radius:6px; transition:width .4s ease; }
+.vbar-red { background:linear-gradient(90deg,rgba(232,25,44,.15),rgba(232,25,44,.3)); }
+.vbar-gold { background:linear-gradient(90deg,rgba(245,158,11,.15),rgba(245,158,11,.3)); }
+.vbar-blue { background:linear-gradient(90deg,rgba(24,119,242,.15),rgba(24,119,242,.3)); }
+.vlabel { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:600; color:var(--text); }
+.vpct { font-size:12px; font-weight:700; min-width:34px; text-align:right; }
+.vote-meta { font-size:11px; color:var(--text-3); margin-top:8px; }
+
+.post-actions { display:flex; gap:2px; }
+.pact { display:flex; align-items:center; gap:4px; padding:5px 10px; border-radius:20px; font-size:12px; font-weight:600; color:var(--text-3); cursor:pointer; transition:all .12s; }
+.pact:hover { background:var(--bg); color:var(--text); }
+.pact.liked { background:#fff0f1; color:var(--red); }
+
+/* RIGHT SIDEBAR */
+.rsidebar { display:flex; flex-direction:column; gap:12px; position:sticky; top:calc(36px + var(--nav-h) + 14px); }
+
+/* SCHEDULE */
+.sch-item { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--border-light); cursor:pointer; transition:background .12s; }
+.sch-item:last-child { border-bottom:none; }
+.sch-item:hover { background:#fafbfc; }
+.sch-item.today { background:var(--red-light); }
+.sch-date { min-width:44px; text-align:center; }
+.sch-day { font-size:9px; font-weight:700; letter-spacing:.5px; color:var(--text-3); text-transform:uppercase; }
+.sch-item.today .sch-day { color:var(--red); }
+.sch-time { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:700; color:var(--text); line-height:1.1; }
+.sch-item.today .sch-time { color:var(--red); }
+.sch-info { flex:1; min-width:0; }
+.sch-player { font-size:13px; font-weight:700; }
+.sch-match { font-size:11px; color:var(--text-3); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sbadge { font-size:8px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 7px; border-radius:4px; flex-shrink:0; }
+.sb-epl { background:#e8f5e9; color:#2e7d32; }
+.sb-ufc { background:#fce4ec; color:#880e4f; }
+.sb-l1 { background:#e3f2fd; color:#1565c0; }
+
+/* TRENDING */
+.tr-item { display:flex; align-items:center; gap:10px; padding:9px 16px; border-bottom:1px solid var(--border-light); cursor:pointer; transition:background .12s; }
+.tr-item:last-child { border-bottom:none; }
+.tr-item:hover { background:#fafbfc; }
+.tr-rank { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:700; color:#e0e2e8; min-width:20px; line-height:1; }
+.tr-rank.hot { color:var(--red); }
+.tr-info { flex:1; }
+.tr-name { font-size:13px; font-weight:600; }
+.tr-detail { font-size:11px; color:var(--text-3); margin-top:1px; }
+.tr-photo { width:30px; height:30px; border-radius:50%; overflow:hidden; flex-shrink:0; }
+.tr-photo .pphoto-bg { width:100%; height:100%; }
+
+/* CTA CARD */
+.cta-card { padding:18px; text-align:center; }
+.cta-emoji { font-size:24px; margin-bottom:8px; }
+.cta-title { font-size:14px; font-weight:700; margin-bottom:6px; }
+.cta-desc { font-size:12px; color:var(--text-3); margin-bottom:14px; line-height:1.6; }
+
+/* FOOTER */
+footer { background:var(--white); border-top:1px solid var(--border); margin-top:20px; padding:24px 40px; display:flex; align-items:center; justify-content:space-between; }
+.foot-logo { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:800; color:var(--text); }
+.foot-logo span { color:var(--red); }
+.foot-text { font-size:12px; color:var(--text-3); }
+
+/* ANIMATIONS */
+.fi { opacity:0; transform:translateY(14px); animation:fi .45s ease forwards; }
+.fi1{animation-delay:.0s} .fi2{animation-delay:.08s} .fi3{animation-delay:.16s} .fi4{animation-delay:.24s}
+@keyframes fi { to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-label"><div class="live-blink"></div> 속보</div>
+  <div class="ticker-track">
+    <div class="ticker-scroll">
+      <span class="ticker-item"><b>손흥민</b> 오늘 새벽 04:30 토트넘 vs 아스널 선발 출격</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>박준용</b> UFC 301 대진 공식 확정 — 랭킹 5위 도전</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>양민혁</b> 토트넘 U21 2골 — 시즌 7골째, 1군 발탁설</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>이강인</b> PSG vs 모나코 일요일 선발 예상</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>고석현</b> 아시아 MMA 타이틀전 3월 16일 확정</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>황인범</b> 마르세유 부상 공백으로 역할 확대, 주전 굳히기</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>손흥민</b> 오늘 새벽 04:30 토트넘 vs 아스널 선발 출격</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>박준용</b> UFC 301 대진 공식 확정 — 랭킹 5위 도전</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>양민혁</b> 토트넘 U21 2골 — 시즌 7골째, 1군 발탁설</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>이강인</b> PSG vs 모나코 일요일 선발 예상</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>고석현</b> 아시아 MMA 타이틀전 3월 16일 확정</span>
+      <span class="ticker-sep">·</span>
+      <span class="ticker-item"><b>황인범</b> 마르세유 부상 공백으로 역할 확대, 주전 굳히기</span>
+      <span class="ticker-sep">·</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-icon">🇰🇷</div>
+    <div class="logo-text">Sunsu<span>.gg</span></div>
+    <div class="logo-sub">선수 트래커</div>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" href="#">🏠 홈</a>
+    <a class="nav-link" href="#">⚽ 축구</a>
+    <a class="nav-link" href="#">🥊 UFC</a>
+    <a class="nav-link" href="#">📅 일정</a>
+    <a class="nav-link" href="#">💬 커뮤니티</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost">로그인</button>
+    <button class="btn btn-red">회원가입</button>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar fi fi1">
+
+    <div class="scard">
+      <div class="scard-head">
+        <span class="scard-head-title">⚽ 축구 선수</span>
+        <span class="scard-head-add">+ 추가</span>
+      </div>
+      <div class="player-row sel">
+        <div class="pphoto"><div class="pphoto-bg bg-spurs"></div></div>
+        <div class="prow-info"><div class="prow-name">손흥민</div><div class="prow-sub">토트넘 · EPL</div></div>
+        <div class="sdot d-live"></div>
+      </div>
+      <div class="player-row">
+        <div class="pphoto"><div class="pphoto-bg bg-wolves"></div></div>
+        <div class="prow-info"><div class="prow-name">황희찬</div><div class="prow-sub">울버햄튼 · EPL</div></div>
+        <div class="sdot d-soon"></div>
+      </div>
+      <div class="player-row">
+        <div class="pphoto"><div class="pphoto-bg bg-psg"></div></div>
+        <div class="prow-info"><div class="prow-name">이강인</div><div class="prow-sub">PSG · 리그앙</div></div>
+        <div class="sdot d-soon"></div>
+      </div>
+      <div class="player-row">
+        <div class="pphoto"><div class="pphoto-bg bg-marseille"></div></div>
+        <div class="prow-info"><div class="prow-name">황인범</div><div class="prow-sub">마르세유 · 리그앙</div></div>
+        <div class="sdot d-off"></div>
+      </div>
+      <div class="player-row">
+        <div class="pphoto"><div class="pphoto-bg bg-spurs2"></div></div>
+        <div class="prow-info"><div class="prow-name">양민혁</div><div class="prow-sub">토트넘 U21 · PL2</div></div>
+        <div class="sdot d-off"></div>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-head">
+        <span class="scard-head-title">🥊 UFC / MMA</span>
+        <span class="scard-head-add">+ 추가</span>
+      </div>
+      <div class="player-row">
+        <div class="pphoto"><div class="pphoto-bg bg-ufc-red"></div></div>
+        <div class="prow-info"><div class="prow-name">정찬성</div><div class="prow-sub">UFC 페더급 · 17-8</div></div>
+        <div class="sdot d-off"></div>
+      </div>
+      <div class="player-row">
+        <div class="pphoto"><div class="pphoto-bg bg-ufc-orange"></div></div>
+        <div class="prow-info"><div class="prow-name">박준용</div><div class="prow-sub">UFC 미들급 · 17-3</div></div>
+        <div class="sdot d-soon"></div>
+      </div>
+      <div class="player-row">
+        <div class="pphoto"><div class="pphoto-bg bg-mma"></div></div>
+        <div class="prow-info"><div class="prow-name">고석현</div><div class="prow-sub">아시아 MMA · 12-2</div></div>
+        <div class="sdot d-soon"></div>
+      </div>
+    </div>
+
+    <div class="scard" style="padding:14px;text-align:center;">
+      <div style="font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px;">직접 선수 추가하기</div>
+      <div style="font-size:11px;color:var(--text-3);margin-bottom:12px;line-height:1.6;">회원가입하면 원하는<br>선수를 직접 트래킹할 수 있어요</div>
+      <button class="btn btn-red" style="width:100%;padding:9px 0;">무료로 시작하기</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SPOTLIGHT -->
+    <div class="spotlight fi fi1">
+      <div>
+        <div class="spot-tag"><div class="live-blink"></div> 오늘 경기</div>
+        <div class="spot-name">손흥민 — 노스런던 더비</div>
+        <div class="spot-desc">토트넘 홋스퍼 vs 아스널 · EPL 22R · 최근 3경기 연속 공격포인트</div>
+        <div class="spot-stats">
+          <div><div class="spot-stat-val">14</div><div class="spot-stat-label">시즌 골</div></div>
+          <div><div class="spot-stat-val">8</div><div class="spot-stat-label">어시스트</div></div>
+          <div><div class="spot-stat-val">26</div><div class="spot-stat-label">출장</div></div>
+        </div>
+      </div>
+      <div class="match-box">
+        <div class="match-box-sport">⚽ EPL · 노스런던 더비</div>
+        <div class="match-box-teams">토트넘<span class="vs-text">vs</span>아스널</div>
+        <div class="match-box-time">04:30</div>
+        <div class="match-box-date">오늘 · 2025.03.05 KST</div>
+      </div>
+    </div>
+
+    <!-- SOCCER PLAYERS -->
+    <div class="card fi fi2">
+      <div class="card-head">
+        <div class="card-title">⚽ 해외파 축구 선수</div>
+        <span class="card-action">전체 보기</span>
+      </div>
+      <div class="pcards">
+        <div class="pc active">
+          <div class="pc-photo bg-spurs"><span class="pc-stag">EPL</span><div class="pc-follow">★</div><div class="pc-fig"><div class="pc-head"></div><div class="pc-body"></div></div></div>
+          <div class="pc-info"><div class="pc-name">손흥민</div><div class="pc-team">토트넘 홋스퍼</div><div class="pc-nums"><div class="pc-num"><div class="nv nv-g">14</div><div class="nl">골</div></div><div class="pc-num"><div class="nv nv-b">8</div><div class="nl">도움</div></div></div></div>
+        </div>
+        <div class="pc">
+          <div class="pc-photo bg-wolves"><span class="pc-stag">EPL</span><div class="pc-follow">☆</div><div class="pc-fig"><div class="pc-head"></div><div class="pc-body"></div></div></div>
+          <div class="pc-info"><div class="pc-name">황희찬</div><div class="pc-team">울버햄튼</div><div class="pc-nums"><div class="pc-num"><div class="nv nv-g">9</div><div class="nl">골</div></div><div class="pc-num"><div class="nv nv-b">5</div><div class="nl">도움</div></div></div></div>
+        </div>
+        <div class="pc">
+          <div class="pc-photo bg-psg"><span class="pc-stag">L1</span><div class="pc-follow">☆</div><div class="pc-fig"><div class="pc-head"></div><div class="pc-body"></div></div></div>
+          <div class="pc-info"><div class="pc-name">이강인</div><div class="pc-team">파리 생제르맹</div><div class="pc-nums"><div class="pc-num"><div class="nv nv-g">6</div><div class="nl">골</div></div><div class="pc-num"><div class="nv nv-b">11</div><div class="nl">도움</div></div></div></div>
+        </div>
+        <div class="pc">
+          <div class="pc-photo bg-marseille"><span class="pc-stag">L1</span><div class="pc-follow">☆</div><div class="pc-fig"><div class="pc-head"></div><div class="pc-body"></div></div></div>
+          <div class="pc-info"><div class="pc-name">황인범</div><div class="pc-team">올림피크 마르세유</div><div class="pc-nums"><div class="pc-num"><div class="nv nv-g">3</div><div class="nl">골</div></div><div class="pc-num"><div class="nv nv-b">6</div><div class="nl">도움</div></div></div></div>
+        </div>
+        <div class="pc">
+          <div class="pc-photo bg-spurs2"><span class="pc-stag">PL2</span><div class="pc-follow">☆</div><div class="pc-fig"><div class="pc-head"></div><div class="pc-body"></div></div></div>
+          <div class="pc-info"><div class="pc-name">양민혁</div><div class="pc-team">토트넘 U21</div><div class="pc-nums"><div class="pc-num"><div class="nv nv-g">7</div><div class="nl">골</div></div><div class="pc-num"><div class="nv nv-b">4</div><div class="nl">도움</div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UFC PLAYERS -->
+    <div class="card fi fi2">
+      <div class="card-head">
+        <div class="card-title">🥊 UFC / MMA 선수</div>
+        <span class="card-action">전체 보기</span>
+      </div>
+      <div class="ucards">
+        <div class="pc">
+          <div class="pc-photo bg-ufc-red"><span class="pc-stag">페더급</span><div class="pc-follow">☆</div><div class="pc-fig"><div class="pc-head"></div><div class="pc-body"></div></div></div>
+          <div class="pc-info"><div class="pc-name">정찬성</div><div class="pc-team">Korean Zombie · UFC</div><div class="pc-nums"><div class="pc-num"><div class="nv nv-g">17</div><div class="nl">승</div></div><div class="pc-num"><div class="nv nv-r">8</div><div class="nl">패</div></div><div class="pc-num"><div class="nv" style="color:var(--gold)">12</div><div class="nl">KO</div></div></div></div>
+        </div>
+        <div class="pc">
+          <div class="pc-photo bg-ufc-orange"><span class="pc-stag">미들급</span><div class="pc-follow">☆</div><div class="pc-fig"><div class="pc-head"></div><div class="pc-body"></div></div></div>
+          <div class="pc-info"><div class="pc-name">박준용</div><div class="pc-team">The Sniper · UFC</div><div class="pc-nums"><div class="pc-num"><div class="nv nv-g">17</div><div class="nl">승</div></div><div class="pc-num"><div class="nv nv-r">3</div><div class="nl">패</div></div><div class="pc-num"><div class="nv" style="color:var(--gold)">5</div><div class="nl">KO</div></div></div></div>
+        </div>
+        <div class="pc">
+          <div class="pc-photo bg-mma"><span class="pc-stag">MMA</span><div class="pc-follow">☆</div><div class="pc-fig"><div class="pc-head"></div><div class="pc-body"></div></div></div>
+          <div class="pc-info"><div class="pc-name">고석현</div><div class="pc-team">아시아 MMA 서킷</div><div class="pc-nums"><div class="pc-num"><div class="nv nv-g">12</div><div class="nl">승</div></div><div class="pc-num"><div class="nv nv-r">2</div><div class="nl">패</div></div><div class="pc-num"><div class="nv" style="color:var(--gold)">8</div><div class="nl">KO</div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY -->
+    <div class="card fi fi3">
+      <div class="card-head">
+        <div class="card-title">💬 커뮤니티</div>
+        <span class="card-action">글쓰기 ✏️</span>
+      </div>
+      <div class="write-area">
+        <div class="w-avatar">나</div>
+        <div class="w-box">오늘 더비 어떻게 될 것 같아요? 의견 남겨보세요 👇</div>
+      </div>
+      <div class="feed-tabs">
+        <div class="ftab on">전체</div>
+        <div class="ftab">⚽ 축구</div>
+        <div class="ftab">🥊 UFC</div>
+        <div class="ftab">🔮 예측</div>
+        <div class="ftab">📰 뉴스</div>
+      </div>
+
+      <div class="post">
+        <div class="post-top">
+          <div class="pav av1">김</div>
+          <div class="post-meta"><div class="post-user">손흥민팬 김철수</div><div class="post-time">30분 전 · <span style="color:var(--red)">🔮 경기 예측</span></div></div>
+          <div class="ptag">⚽ 손흥민</div>
+        </div>
+        <div class="post-body">오늘 노스런던 더비 어떻게 볼 것 같으세요? 손흥민 최근 폼이 진짜 미쳤는데 오늘도 기대됩니다 🔥</div>
+        <div class="vote">
+          <div class="vote-q">🏟️ 토트넘 vs 아스널 — 결과 예측</div>
+          <div class="vote-opts">
+            <div class="vopt"><div class="vbar-wrap"><div class="vbar vbar-red" style="width:52%"></div><div class="vlabel">토트넘 승</div></div><div class="vpct" style="color:var(--red)">52%</div></div>
+            <div class="vopt"><div class="vbar-wrap"><div class="vbar vbar-gold" style="width:21%"></div><div class="vlabel">무승부</div></div><div class="vpct" style="color:var(--gold)">21%</div></div>
+            <div class="vopt"><div class="vbar-wrap"><div class="vbar vbar-blue" style="width:27%"></div><div class="vlabel">아스널 승</div></div><div class="vpct" style="color:var(--blue)">27%</div></div>
+          </div>
+          <div class="vote-meta">👥 248명 참여</div>
+        </div>
+        <div class="post-actions">
+          <div class="pact liked">👍 42</div>
+          <div class="pact">👎 4</div>
+          <div class="pact">💬 18</div>
+          <div class="pact">🔗</div>
+        </div>
+      </div>
+
+      <div class="post">
+        <div class="post-top">
+          <div class="pav av2">이</div>
+          <div class="post-meta"><div class="post-user">MMA매니아 이지수</div><div class="post-time">2시간 전 · <span style="color:var(--blue)">📰 뉴스</span></div></div>
+          <div class="ptag">🥊 박준용</div>
+        </div>
+        <div class="post-body">박준용 UFC 301 대진 확정됐네요!! 랭킹 5위 상대인데 이기면 타이틀 도전 가능. The Sniper 이번엔 해줄 것 같은데 다들 어떻게 생각해요?</div>
+        <div class="post-actions">
+          <div class="pact">👍 29</div>
+          <div class="pact">👎 1</div>
+          <div class="pact">💬 11</div>
+          <div class="pact">🔗</div>
+        </div>
+      </div>
+
+      <div class="post">
+        <div class="post-top">
+          <div class="pav av3">박</div>
+          <div class="post-meta"><div class="post-user">해외축구고수 박민준</div><div class="post-time">4시간 전 · <span style="color:var(--green)">⚽ 축구</span></div></div>
+          <div class="ptag">⚽ 양민혁</div>
+        </div>
+        <div class="post-body">양민혁 오늘 PL2에서 또 2골 😮 시즌 7골째... 포스테코글루가 1군에 데려올 때가 됐다고 봐요. 국내에서 거의 안 다루는데 여기서라도 알리고 싶었어요 ㅋㅋ</div>
+        <div class="post-actions">
+          <div class="pact liked">👍 67</div>
+          <div class="pact">👎 2</div>
+          <div class="pact">💬 24</div>
+          <div class="pact">🔗</div>
+        </div>
+      </div>
+
+      <div class="post">
+        <div class="post-top">
+          <div class="pav av4">최</div>
+          <div class="post-meta"><div class="post-user">격투기덕후 최상훈</div><div class="post-time">어제 · <span style="color:var(--text-3)">💬 잡담</span></div></div>
+          <div class="ptag">🥊 고석현</div>
+        </div>
+        <div class="post-body">고석현 선수 아는 분 계세요? 아시아 MMA 서킷에서 계속 좋은 결과 내고 있는데 국내 커버리지가 거의 없네요. Sunsu.gg 생기고 나서 처음 알았어요 👍</div>
+        <div class="post-actions">
+          <div class="pact">👍 33</div>
+          <div class="pact">👎 0</div>
+          <div class="pact">💬 9</div>
+          <div class="pact">🔗</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="rsidebar fi fi2">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">📅 이번 주 경기</div>
+        <span class="card-action">전체</span>
+      </div>
+      <div class="sch-item today">
+        <div class="sch-date"><div class="sch-day">오늘</div><div class="sch-time">04:30</div></div>
+        <div class="sch-info"><div class="sch-player">손흥민</div><div class="sch-match">토트넘 vs 아스널</div></div>
+        <div class="sbadge sb-epl">EPL</div>
+      </div>
+      <div class="sch-item">
+        <div class="sch-date"><div class="sch-day">토 3/8</div><div class="sch-time">22:00</div></div>
+        <div class="sch-info"><div class="sch-player">황희찬</div><div class="sch-match">울버햄튼 vs 브렌트퍼드</div></div>
+        <div class="sbadge sb-epl">EPL</div>
+      </div>
+      <div class="sch-item">
+        <div class="sch-date"><div class="sch-day">일 3/9</div><div class="sch-time">02:45</div></div>
+        <div class="sch-info"><div class="sch-player">이강인</div><div class="sch-match">PSG vs 모나코</div></div>
+        <div class="sbadge sb-l1">L1</div>
+      </div>
+      <div class="sch-item">
+        <div class="sch-date"><div class="sch-day">토 3/15</div><div class="sch-time">08:00</div></div>
+        <div class="sch-info"><div class="sch-player">박준용</div><div class="sch-match">UFC 301 · 미들급</div></div>
+        <div class="sbadge sb-ufc">UFC</div>
+      </div>
+      <div class="sch-item">
+        <div class="sch-date"><div class="sch-day">일 3/16</div><div class="sch-time">TBD</div></div>
+        <div class="sch-info"><div class="sch-player">고석현</div><div class="sch-match">아시아 MMA 타이틀전</div></div>
+        <div class="sbadge sb-ufc">MMA</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">🔥 지금 뜨는 선수</div>
+      </div>
+      <div class="tr-item">
+        <div class="tr-rank hot">1</div>
+        <div class="tr-info"><div class="tr-name">손흥민</div><div class="tr-detail">오늘 더비 · 조회 +2.4k</div></div>
+        <div class="tr-photo"><div class="pphoto-bg bg-spurs"></div></div>
+      </div>
+      <div class="tr-item">
+        <div class="tr-rank hot">2</div>
+        <div class="tr-info"><div class="tr-name">박준용</div><div class="tr-detail">UFC 확정 · 조회 +1.1k</div></div>
+        <div class="tr-photo"><div class="pphoto-bg bg-ufc-orange"></div></div>
+      </div>
+      <div class="tr-item">
+        <div class="tr-rank">3</div>
+        <div class="tr-info"><div class="tr-name">양민혁</div><div class="tr-detail">PL2 2골 · 조회 +890</div></div>
+        <div class="tr-photo"><div class="pphoto-bg bg-spurs2"></div></div>
+      </div>
+      <div class="tr-item">
+        <div class="tr-rank">4</div>
+        <div class="tr-info"><div class="tr-name">고석현</div><div class="tr-detail">타이틀전 · 조회 +540</div></div>
+        <div class="tr-photo"><div class="pphoto-bg bg-mma"></div></div>
+      </div>
+      <div class="tr-item">
+        <div class="tr-rank">5</div>
+        <div class="tr-info"><div class="tr-name">황인범</div><div class="tr-detail">마르세유 주전 · 조회 +390</div></div>
+        <div class="tr-photo"><div class="pphoto-bg bg-marseille"></div></div>
+      </div>
+    </div>
+
+    <div class="card cta-card" style="background:linear-gradient(135deg,#fff1f2,#fff8f8);">
+      <div class="cta-emoji">🔔</div>
+      <div class="cta-title">경기 알림 받기</div>
+      <div class="cta-desc">팔로우한 선수 경기 시작 1시간 전에 알림을 보내드려요</div>
+      <button class="btn btn-red" style="width:100%">무료 회원가입</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">Sunsu<span>.gg</span></div>
+  <div class="foot-text">해외에서 뛰는 모든 한국 선수들의 소식을 한곳에서 · 매일 자동 업데이트</div>
+  <div class="foot-text">© 2025 Sunsu.gg</div>
+</footer>
+
+</body>
+</html>
